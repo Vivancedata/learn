@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaPg } from '@prisma/adapter-pg'
+import { withVerifyFullSslmode } from './pg-sslmode'
 
 // PrismaClient is attached to the `global` object in development to prevent
 // exhausting your database connection limit.
@@ -27,7 +28,7 @@ function resolveDatabaseUrl(): string {
     )
   }
 
-  return databaseUrl
+  return withVerifyFullSslmode(databaseUrl)
 }
 
 function createPrismaClient() {
