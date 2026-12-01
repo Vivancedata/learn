@@ -140,28 +140,29 @@ extras (each only needed for that feature): `STRIPE_*` (billing),
 ## 🚀 Deployment Steps
 
 ### 1. Domain & SSL
-- [ ] Domain configured and pointing to server
-- [ ] SSL/TLS certificate installed (Let's Encrypt recommended)
-- [ ] HTTPS redirect configured
-- [ ] DNS records verified (A, AAAA, CNAME)
+- [x] Domain configured and pointing to server *(verified 2026-11-30: `learn.vivancedata.com` is attached and `verified=true` on Vercel project `learn`; it serves the current `main` production deploy)*
+- [x] SSL/TLS certificate installed (Let's Encrypt recommended) *(verified 2026-11-30: Let's Encrypt cert, issued and renewed by Vercel, valid to 2027-01-24, curl verify result 0)*
+- [x] HTTPS redirect configured *(verified 2026-11-30: `http://` returns 308 to `https://learn.vivancedata.com/`)*
+- [x] DNS records verified (A, AAAA, CNAME) *(verified 2026-11-30: A records resolve to Vercel (216.150.1.129, 216.150.1.193); no AAAA, Vercel serves IPv4 only)*
 
 ### 2. Server Configuration
-- [ ] Node.js 18+ installed
+_Production runs on Vercel (project `learn`, team `vivance-data`). Process manager, reverse proxy, firewall and log rotation are managed by Vercel and don't apply here._
+- [x] Node.js 18+ installed *(verified 2026-11-30: Vercel project Node version is 24.x; `engines.node` is `24.x`)*
 - [ ] Process manager configured (PM2, systemd)
 - [ ] Reverse proxy configured (Nginx, Caddy)
 - [ ] Firewall rules set (ports 80, 443)
 - [ ] Log rotation configured
 
 ### 3. Database
-- [ ] Production database created (PostgreSQL recommended)
+- [x] Production database created (PostgreSQL recommended) *(verified 2026-11-30: Neon Postgres; `DATABASE_URL` is set for Production and `/api/health` reports `database: up`)*
 - [ ] Database backups automated
 - [ ] Connection pooling configured
 - [ ] Database user with minimal privileges
-- [ ] Migrations run successfully
+- [x] Migrations run successfully *(verified 2026-11-30: the Vercel build runs `npm run build:ci`, which starts with `prisma migrate deploy`; the latest production deploy of `main` is READY)*
 
 ### 4. Environment
-- [ ] `.env` file created with production values
-- [ ] `NODE_ENV=production` set
+- [x] `.env` file created with production values *(verified 2026-11-30: on Vercel these are project env vars, not a file; `DATABASE_URL` and `JWT_SECRET` are set for Production)*
+- [x] `NODE_ENV=production` set *(verified 2026-11-30: Vercel sets it for production builds and runtime, and `build:ci` sets it explicitly)*
 - [ ] JWT_SECRET generated (secure random string)
 - [ ] ALLOWED_ORIGINS set to production domain(s)
 - [ ] All test credentials removed
@@ -169,13 +170,13 @@ extras (each only needed for that feature): `STRIPE_*` (billing),
 ### 5. Security
 - [ ] Server hardened (disable root SSH, fail2ban)
 - [ ] Regular security updates scheduled
-- [ ] Secrets never committed to git
+- [x] Secrets never committed to git *(verified 2026-11-30: gitleaks 8.30.1 over all 238 commits: 11 hits, all placeholders such as test UUIDs and `sk_live_abc…` doc examples)*
 - [ ] CORS configured for production domain only
 - [ ] Rate limiting tested and verified
 
 ### 6. Monitoring
-- [ ] Error tracking configured (Sentry, etc.)
-- [ ] Uptime monitoring (UptimeRobot, Pingdom)
+- [x] Error tracking configured (Sentry, etc.) *(verified 2026-11-30: `sentry.{client,server,edge}.config.ts` exist; `SENTRY_DSN` and `NEXT_PUBLIC_SENTRY_DSN` are set for Production)*
+- [x] Uptime monitoring (UptimeRobot, Pingdom) *(verified 2026-11-30: `.github/workflows/ops-check.yml` checks `/api/health` and `/api/readiness` every hour and fails on an outage; recent runs pass. `deploy-watchdog.yml` checks every day that `main` has a live deploy)*
 - [ ] Performance monitoring (New Relic, Datadog)
 - [ ] Log aggregation (CloudWatch, Loggly)
 - [ ] Alerts configured for critical errors
@@ -185,11 +186,11 @@ extras (each only needed for that feature): `STRIPE_*` (billing),
 - [ ] Verify delivery/bounce events are received and stored
 
 ### 7. Performance
-- [ ] Static assets cached (CDN recommended)
+- [x] Static assets cached (CDN recommended) *(verified 2026-11-30: `/_next/static/*` is served from Vercel's CDN with `cache-control: public,max-age=31536000,immutable`)*
 - [ ] Images optimized
 - [ ] Database queries optimized
-- [ ] Response compression enabled
-- [ ] HTTP/2 or HTTP/3 enabled
+- [x] Response compression enabled *(verified 2026-11-30: `content-encoding: br` on the home page)*
+- [x] HTTP/2 or HTTP/3 enabled *(verified 2026-11-30: curl negotiates HTTP/2)*
 
 ### 8. Testing
 - [ ] All API endpoints tested
@@ -219,9 +220,9 @@ curl https://yourdomain.com
 ```
 
 ### Security Audit
-- [ ] Security headers present (use securityheaders.com)
-- [ ] SSL certificate valid (use ssllabs.com)
-- [ ] No exposed credentials in code
+- [x] Security headers present (use securityheaders.com) *(verified 2026-11-30: `curl -I` returns CSP, HSTS (1y, includeSubDomains, preload), nosniff, `X-Frame-Options: DENY`, X-XSS-Protection, Referrer-Policy and Permissions-Policy)*
+- [x] SSL certificate valid (use ssllabs.com) *(verified 2026-11-30: the certificate chain verifies, expiry 2027-01-24; no SSL Labs grade was run)*
+- [x] No exposed credentials in code *(verified 2026-11-30: see the gitleaks note under Security)*
 - [ ] Rate limiting working
 - [ ] CORS properly configured
 - [ ] CSP not blocking legitimate resources
@@ -230,7 +231,7 @@ curl https://yourdomain.com
 - [ ] User signup works
 - [ ] User signin works
 - [ ] User signout works
-- [ ] Protected routes require auth
+- [x] Protected routes require auth *(verified 2026-11-30: `GET /api/progress` with no cookie returns 401 "Authentication required")*
 - [ ] User can only access own data
 - [ ] All API endpoints functional
 
@@ -324,6 +325,6 @@ On-Call Developer: [Contact Info]
 
 ---
 
-**Last Updated:** 2025-11-18
+**Last Updated:** 2026-11-30 (deployment items checked against production)
 **Version:** 1.0.0
 **Maintained By:** VivanceData Development Team
