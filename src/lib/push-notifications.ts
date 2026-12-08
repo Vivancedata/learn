@@ -3,7 +3,7 @@
  * Handles sending push notifications via Web Push protocol
  */
 
-import webpush from 'web-push'
+import { sendNotification, setVapidDetails } from 'web-push'
 import prisma from './db'
 
 // Types for push notifications
@@ -62,7 +62,7 @@ function initializeWebPush() {
     return false
   }
 
-  webpush.setVapidDetails(subject, publicKey, privateKey)
+  setVapidDetails(subject, publicKey, privateKey)
   return true
 }
 
@@ -96,7 +96,7 @@ export async function sendPushNotification(
       },
     }
 
-    await webpush.sendNotification(
+    await sendNotification(
       pushSubscription,
       JSON.stringify(payload),
       {

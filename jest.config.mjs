@@ -39,4 +39,18 @@ const customJestConfig = {
 }
 
 // createJestConfig is exported this way to ensure that next/jest can load the Next.js config which is async
-export default createJestConfig(customJestConfig)
+const nextJestConfig = createJestConfig(customJestConfig)
+
+// next/jest leaves node_modules untransformed and only lets a config add to
+// that list, so packages published as ESM only are let through here.
+const ESM_ONLY_PACKAGES = 'web-push|https-proxy-agent|agent-base|proxy-agent-negotiate'
+
+export default async function jestConfig() {
+  const config = await nextJestConfig()
+  return {
+    ...config,
+    transformIgnorePatterns: config.transformIgnorePatterns.map((pattern) =>
+      pattern.replace('/node_modules/', `/node_modules/(?!(${ESM_ONLY_PACKAGES})/)`)
+    ),
+  }
+}
