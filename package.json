@@ -213,6 +213,9 @@
     "glob": "^14.0.2",
     "markdownlint": {
       "re2js": "~2.8.7"
+    },
+    "@capacitor/cli": {
+      "tar": "^8.0.2"
     }
   },
   "simple-git-hooks": {
