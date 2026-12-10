@@ -198,7 +198,7 @@ function CheckoutSuccessContent() {
 
       <p className="text-center text-sm text-muted-foreground mt-8">
         Need help? Contact us at{' '}
-        <a href="mailto:support@vivancedata.com" className="text-brand hover:underline">
+        <a href="mailto:support@vivancedata.com" className="text-brand underline underline-offset-4">
           support@vivancedata.com
         </a>
       </p>
