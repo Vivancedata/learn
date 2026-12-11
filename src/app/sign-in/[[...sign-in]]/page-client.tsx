@@ -173,7 +173,7 @@ export default function SignInPage() {
                 href={redirectPath === '/dashboard'
                   ? '/sign-up'
                   : `/sign-up?redirect=${encodeURIComponent(redirectPath)}`}
-                className="text-brand hover:underline"
+                className="text-brand underline underline-offset-4"
               >
                 Sign Up
               </Link>

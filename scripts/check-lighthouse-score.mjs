@@ -3,10 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 
-// Per-category floors rather than a blanket 100. Performance, best-practices
-// and SEO genuinely reach 100 and are held there. Accessibility measures 96 in
-// CI (97 locally -- Chrome builds differ, and CI is the number that gates), with
-// known colour-contrast defects tracked in issue #26. Pinning each floor at the
+// Per-category floors rather than a blanket 100. Accessibility, best-practices
+// and SEO genuinely reach 100 and are held there. Pinning each floor at the
 // real, observed value means a regression still fails the build, whereas
 // demanding an unmet 100 kept the check permanently red and therefore ignored.
 // Raise a floor whenever the real score improves.
@@ -16,7 +14,7 @@ const SCORE_FLOORS = {
   // check that fails on noise gets bypassed, and a bypassed check is no check
   // at all. A genuine regression lands well below 99.
   performance: 99,
-  accessibility: 96,
+  accessibility: 100,
   bestPractices: 100,
   seo: 100,
 };
