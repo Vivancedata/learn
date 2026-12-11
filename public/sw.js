@@ -128,6 +128,12 @@ self.addEventListener('fetch', (event) => {
     return
   }
 
+  // Video seeks are Range requests answered with 206, which the Cache API
+  // refuses to store; let the browser fetch them directly.
+  if (request.headers.has('range')) {
+    return
+  }
+
   // Handle API requests
   if (url.pathname.startsWith('/api/')) {
     // Check for stale-while-revalidate routes

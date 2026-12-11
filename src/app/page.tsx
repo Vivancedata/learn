@@ -4,6 +4,7 @@ import { getAllCourses, getAllPaths } from "@/lib/content"
 import { courseDurationLabel, formatMinutes, parseLessonMinutes } from "@/lib/course-duration"
 import type { Course, Path } from "@/types/course"
 import { DotField } from "@/components/brand/dot-field"
+import { DemoVideo } from "@/components/demo-video"
 import {
   ctaPrimary,
   ctaQuiet,
@@ -111,6 +112,8 @@ export default async function page() {
 
         <DotField className="h-24 border-t border-border lg:hidden" />
       </section>
+
+      <DemoVideo />
 
       {(course || path) && (
         <section aria-labelledby="start-heading" className="border-t border-border pt-3xl pb-xl md:pt-4xl">
