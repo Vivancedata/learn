@@ -55,6 +55,37 @@ export function onSentryReady(fn: (sentry: Sentry) => void): void {
   pending.push(fn)
 }
 
+type FeedbackForm = Awaited<
+  ReturnType<NonNullable<ReturnType<Sentry['getFeedback']>>['createForm']>
+>
+
+let feedbackForm: Promise<FeedbackForm | null> | null = null
+
+/**
+ * Opens Sentry's "Report an issue" form from a button of the app's own. The
+ * form is built once and reopened after that, so repeated clicks do not stack
+ * dialogs in the DOM. Resolves false when Sentry is not configured or the
+ * form could not be built, so the caller can offer email instead.
+ */
+export async function openFeedbackForm(): Promise<boolean> {
+  feedbackForm ??= loadSentry()
+    .then(async (sentry) => {
+      const form = await sentry?.getFeedback()?.createForm()
+      if (!form) return null
+      form.appendToDom()
+      return form
+    })
+    .catch(() => null)
+
+  const form = await feedbackForm
+  if (!form) {
+    feedbackForm = null
+    return false
+  }
+  form.open()
+  return true
+}
+
 function sentryOptions(Sentry: Sentry, dsn: string): Parameters<Sentry['init']>[0] {
   return {
     dsn,
@@ -120,7 +151,10 @@ function sentryOptions(Sentry: Sentry, dsn: string): Parameters<Sentry['init']>[
         enableInp: true,
       }),
       Sentry.feedbackIntegration({
-        // Show the feedback button
+        // No floating trigger: it covered lesson content on phones. The
+        // footer's "Report an issue" button opens the form instead, through
+        // openFeedbackForm() below.
+        autoInject: false,
         colorScheme: 'system',
         showBranding: false,
         triggerLabel: 'Report an Issue',

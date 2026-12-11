@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next"
-import { Geist, Geist_Mono } from "next/font/google"
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google"
 import "./globals.css"
 import { Navbar } from "@/components/ui/navbar"
 import { ThemeProvider } from "@/components/ui/theme-provider"
@@ -11,8 +11,11 @@ import { PostHogProvider } from "@/components/providers/posthog-provider"
 import { MobileProvider } from "@/components/mobile/mobile-provider"
 import { SiteFooter } from "@/components/site-footer"
 
-// Geist Sans sets all UI and prose; Geist Mono sets code and the uppercase
-// section eyebrows. Exposed as CSS variables that tailwind.preset.ts reads.
+// The three voices of vivancedata.com, so Learn reads as the same company:
+// Geist Sans sets prose and UI; Geist Mono sets code, figures and the
+// uppercase labels on controls; Instrument Serif sets display type and the
+// wordmark. Exposed as CSS variables (the serif as --font-display, the name
+// the main site, the CRM and @vivancedata/ui v0.5.0's preset use).
 const geistSans = Geist({
   subsets: ['latin'],
   variable: '--font-geist-sans',
@@ -22,6 +25,16 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   subsets: ['latin'],
   variable: '--font-geist-mono',
+  display: 'swap',
+})
+
+// Loaded with its italic: on the main site the italic, not a colour, carries
+// the one turn of phrase under a headline.
+const displaySerif = Instrument_Serif({
+  subsets: ['latin'],
+  weight: '400',
+  style: ['normal', 'italic'],
+  variable: '--font-display',
   display: 'swap',
 })
 
@@ -71,7 +84,13 @@ export default function RootLayout({
       // The design system sets scroll-behavior: smooth; this opts out of it for
       // route transitions, which is what Next.js asks for.
       data-scroll-behavior="smooth"
-      className={`antialiased ${geistSans.variable} ${geistMono.variable}`}
+      // Opts into the `nightshift` token set vivancedata.com and the CRM run
+      // (warm near-black, cream ink, hairline rules, the dot matrix). That
+      // world ships in @vivancedata/ui v0.5.0; Learn is still pinned to
+      // v0.4.0, where this attribute matches nothing and the v0.4.0 dark
+      // sheet applies. Moving the pin turns it on with no other edit here.
+      data-world="nightshift"
+      className={`antialiased ${geistSans.variable} ${geistMono.variable} ${displaySerif.variable}`}
     >
       <head>
         <link rel="apple-touch-icon" href="/icons/icon-192.png" />
@@ -91,7 +110,9 @@ export default function RootLayout({
               <SubscriptionProvider>
                 <ThemeProvider
                   attribute="class"
-                  defaultTheme="system"
+                  // Dark first, as on vivancedata.com; the toggle still
+                  // switches, and a stored choice still wins.
+                  defaultTheme="dark"
                   enableSystem
                   disableTransitionOnChange
                 >
