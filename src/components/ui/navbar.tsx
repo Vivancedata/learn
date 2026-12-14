@@ -1,245 +1,144 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
 import Link from "next/link"
-import { Button } from "./button"
+import { Crown, Menu as MenuIcon, X } from "lucide-react"
 import { Badge } from "./badge"
-import {
-  BookOpen,
-  LayoutDashboard,
-  Map,
-  Settings,
-  Menu as MenuIcon,
-  X,
-  Sparkles,
-  Trophy,
-  Target,
-  Code2,
-  Crown
-} from "lucide-react"
 import { ThemeToggle } from "./theme-toggle"
 import { UserButton } from "./user-button"
+import { VivanceDataMark } from "@/components/brand/vivancedata-mark"
+import { displayFont, label, navLink } from "@/components/brand/nightshift"
 import { useSubscription } from "@/hooks/useSubscription"
 import { useAuth } from "@/hooks/useAuth"
+import { accountLinks, practiceLinks, primaryLinks } from "@/lib/site-nav"
 import { isProTierEnabled } from "@/lib/pro-tier"
 
+/**
+ * The header, in vivancedata.com's vocabulary: the dot-matrix mark and the
+ * serif wordmark linking back to the main site, then "Learn" as this site's
+ * own home link, two mono nav items and one account control. It used to carry
+ * six nav links each with its own icon plus a settings gear, which read as a
+ * different company from the site it is part of.
+ */
 export function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
-  const [scrolled, setScrolled] = useState(false)
   const { isPro, loading: subscriptionLoading } = useSubscription()
   const { isAuthenticated } = useAuth()
   // No upgrade prompts while Pro is not on sale (src/lib/pro-tier.ts).
   const showUpgrade = isProTierEnabled()
-
-  useEffect(() => {
-    const handleScroll = () => {
-      setScrolled(window.scrollY > 10)
-    }
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    return () => window.removeEventListener('scroll', handleScroll)
-  }, [])
+  const closeMenu = () => setMobileMenuOpen(false)
 
   return (
-    <nav className={`sticky top-0 z-50 transition-[background-color,border-color] duration-300 ${
-      scrolled
-        ? 'bg-background/95 backdrop-blur-xs border-b border-border'
-        : 'bg-background border-b border-transparent'
-    }`}>
-      <div className="container flex h-16 items-center px-4">
-        <Link href="/" className="flex items-center space-x-2 group">
-          <div className="relative">
-            <Sparkles className="h-6 w-6 text-brand transition-transform group-hover:scale-110" />
-            <div className="absolute inset-0 bg-primary/20 blur-lg rounded-full opacity-0 group-hover:opacity-100 transition-opacity" />
-          </div>
-          <span className="text-2xl font-bold text-foreground">
-            Vivancedata{" "}
-            <span className="font-normal text-muted-foreground">Learn</span>
-          </span>
-        </Link>
-
-        <div className="ml-auto flex items-center gap-4">
-          {/* Desktop navigation */}
-          <div className="hidden xl:flex xl:items-center xl:space-x-1">
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/dashboard" className="flex items-center gap-2">
-                <LayoutDashboard className="h-4 w-4" />
-                <span>Dashboard</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/courses" className="flex items-center gap-2">
-                <BookOpen className="h-4 w-4" />
-                <span>Courses</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/paths" className="flex items-center gap-2">
-                <Map className="h-4 w-4" />
-                <span>Paths</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/assessments" className="flex items-center gap-2">
-                <Target className="h-4 w-4" />
-                <span>Assessments</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/exercises" className="flex items-center gap-2">
-                <Code2 className="h-4 w-4" />
-                <span>Exercises</span>
-              </Link>
-            </Button>
-            <Button variant="ghost" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/leaderboard" className="flex items-center gap-2">
-                <Trophy className="h-4 w-4" />
-                <span>Leaderboard</span>
-              </Link>
-            </Button>
-          </div>
-
-          <div className="hidden xl:flex xl:items-center xl:space-x-2 xl:pl-4 xl:border-l xl:border-border">
-            {/* Subscription Status */}
-            {isAuthenticated && !subscriptionLoading && (isPro || showUpgrade) && (
-              isPro ? (
-                <Badge variant="default" className="bg-primary">
-                  <Crown className="h-3 w-3 mr-1" />
-                  Pro
-                </Badge>
-              ) : (
-                <Button size="sm" variant="default" asChild className="bg-brand ">
-                  <Link href="/pricing" className="flex items-center gap-1">
-                    <Crown className="h-3 w-3" />
-                    <span>Upgrade</span>
-                  </Link>
-                </Button>
-              )
-            )}
-            <ThemeToggle />
-            <Button variant="ghost" size="icon" asChild className="text-muted-foreground hover:text-foreground">
-              <Link href="/settings" aria-label="Settings">
-                <Settings className="h-4 w-4" />
-              </Link>
-            </Button>
-            <UserButton />
-          </div>
-
-          {/* Mobile menu button */}
-          <Button
-            variant="ghost"
-            size="icon"
-            className="xl:hidden"
-            onClick={() => setMobileMenuOpen((open) => !open)}
-            aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
-            aria-expanded={mobileMenuOpen}
-            aria-controls="mobile-nav-menu"
+    <header className="sticky top-0 z-50 w-full border-b border-border bg-background/85 backdrop-blur-md supports-backdrop-filter:bg-background/70">
+      <div className="container mx-auto flex h-16 items-center justify-between gap-4 px-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <a
+            href="https://www.vivancedata.com"
+            aria-label="VivanceData, main site"
+            className="flex min-h-11 shrink-0 items-center gap-2.5 rounded-sm text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-4 focus-visible:ring-offset-background"
           >
-            {mobileMenuOpen ? (
-              <X className="h-5 w-5" />
-            ) : (
-              <MenuIcon className="h-5 w-5" />
-            )}
-          </Button>
+            <VivanceDataMark className="h-7 w-7" />
+            <span translate="no" className={`${displayFont} text-[1.375rem] leading-none`}>
+              VivanceData
+            </span>
+          </a>
+          <span aria-hidden="true" className="text-muted-foreground">
+            /
+          </span>
+          <Link
+            href="/"
+            className={`inline-flex min-h-11 items-center rounded-sm px-1 ${label} text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background`}
+          >
+            Learn
+          </Link>
         </div>
+
+        <nav aria-label="Main navigation" className="hidden items-center gap-1 md:flex">
+          {primaryLinks.map((item) => (
+            <Link key={item.href} href={item.href} className={navLink}>
+              {item.label}
+            </Link>
+          ))}
+        </nav>
+
+        <div className="hidden items-center gap-2 md:flex">
+          {isAuthenticated && !subscriptionLoading && isPro && (
+            <Badge variant="default" className="bg-primary">
+              <Crown className="mr-1 h-3 w-3" aria-hidden="true" />
+              Pro
+            </Badge>
+          )}
+          {isAuthenticated && !subscriptionLoading && !isPro && showUpgrade && (
+            <Link href="/pricing" className={navLink}>
+              Upgrade
+            </Link>
+          )}
+          <ThemeToggle className="text-muted-foreground hover:text-foreground" />
+          <UserButton />
+        </div>
+
+        <button
+          type="button"
+          className="inline-flex h-11 w-11 items-center justify-center rounded-sm text-muted-foreground transition-colors duration-fast hover:text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring md:hidden"
+          onClick={() => setMobileMenuOpen((open) => !open)}
+          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-nav-menu"
+        >
+          {mobileMenuOpen ? (
+            <X className="h-5 w-5" aria-hidden="true" />
+          ) : (
+            <MenuIcon className="h-5 w-5" aria-hidden="true" />
+          )}
+        </button>
       </div>
 
-      {/* Mobile menu dropdown. Collapses via a 0fr/1fr grid row (no fixed
-          max-height to outgrow), and is `inert` while closed so its links
-          leave the tab order and the accessibility tree. */}
+      {/* Phone menu. Collapses via a 0fr/1fr grid row (no fixed max-height to
+          outgrow), and is `inert` while closed so its links leave the tab
+          order and the accessibility tree. */}
       <div
         id="mobile-nav-menu"
         inert={!mobileMenuOpen}
-        className={`xl:hidden grid transition-[grid-template-rows,opacity] duration-300 ease-in-out ${
-          mobileMenuOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+        className={`grid transition-[grid-template-rows,opacity] duration-300 ease-in-out md:hidden ${
+          mobileMenuOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
         }`}
       >
-        <div className="min-h-0 overflow-hidden bg-background border-t border-border">
-          <div className="container px-4 py-4 space-y-1">
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <LayoutDashboard className="h-5 w-5 text-brand" />
-              <span className="font-medium">Dashboard</span>
-            </Link>
-            <Link
-              href="/courses"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <BookOpen className="h-5 w-5 text-brand" />
-              <span className="font-medium">Courses</span>
-            </Link>
-            <Link
-              href="/paths"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Map className="h-5 w-5 text-brand" />
-              <span className="font-medium">Learning Paths</span>
-            </Link>
-            <Link
-              href="/assessments"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Target className="h-5 w-5 text-brand" />
-              <span className="font-medium">Assessments</span>
-            </Link>
-            <Link
-              href="/exercises"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Code2 className="h-5 w-5 text-brand" />
-              <span className="font-medium">Exercises</span>
-            </Link>
-            <Link
-              href="/leaderboard"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Trophy className="h-5 w-5 text-brand" />
-              <span className="font-medium">Leaderboard</span>
-            </Link>
-            <Link
-              href="/settings"
-              className="flex items-center gap-3 px-4 py-3 rounded-lg hover:bg-accent transition-colors"
-              onClick={() => setMobileMenuOpen(false)}
-            >
-              <Settings className="h-5 w-5 text-brand" />
-              <span className="font-medium">Settings</span>
-            </Link>
-            {/* Upgrade Button for Mobile */}
-            {isAuthenticated && !subscriptionLoading && !isPro && showUpgrade && (
-              <Link
-                href="/pricing"
-                className="flex items-center gap-3 px-4 py-3 rounded-lg bg-brand text-primary-foreground hover:bg-brand/90 transition-colors"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                <Crown className="h-5 w-5" />
-                <span className="font-medium">Upgrade to Pro</span>
-              </Link>
-            )}
-            {isAuthenticated && !subscriptionLoading && isPro && (
-              <div className="flex items-center gap-3 px-4 py-3">
-                <Badge variant="default" className="bg-primary">
-                  <Crown className="h-3 w-3 mr-1" />
-                  Pro Member
-                </Badge>
-              </div>
-            )}
-            <div className="flex items-center justify-between px-4 py-3 border-t mt-2 pt-4">
-              <span className="text-sm text-muted-foreground">Theme</span>
+        <div className="min-h-0 overflow-hidden border-t border-border bg-background">
+          <nav aria-label="Site menu" className="container mx-auto px-4 py-2">
+            <ul className="divide-y divide-border">
+              {[...primaryLinks, ...practiceLinks, ...accountLinks].map((item) => (
+                <li key={item.href}>
+                  <Link
+                    href={item.href}
+                    onClick={closeMenu}
+                    className={`flex min-h-12 items-center ${label} text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring`}
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+              {isAuthenticated && !subscriptionLoading && !isPro && showUpgrade && (
+                <li>
+                  <Link
+                    href="/pricing"
+                    onClick={closeMenu}
+                    className={`flex min-h-12 items-center ${label} text-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring`}
+                  >
+                    Upgrade to Pro
+                  </Link>
+                </li>
+              )}
+            </ul>
+            <div className="flex items-center justify-between border-t border-border py-3">
+              <span className={`${label} text-muted-foreground`}>Theme</span>
               <ThemeToggle />
             </div>
-            <div className="px-4 py-2">
+            <div className="border-t border-border py-3">
               <UserButton />
             </div>
-          </div>
+          </nav>
         </div>
       </div>
-    </nav>
+    </header>
   )
 }

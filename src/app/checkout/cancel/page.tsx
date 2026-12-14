@@ -109,7 +109,7 @@ export default function CheckoutCancelPage() {
 
       <p className="text-center text-sm text-muted-foreground mt-8">
         Questions about Pro?{' '}
-        <a href="mailto:support@vivancedata.com" className="text-brand hover:underline">
+        <a href="mailto:support@vivancedata.com" className="text-brand underline underline-offset-4">
           Contact our team
         </a>
         {' '}for a personalized recommendation.
